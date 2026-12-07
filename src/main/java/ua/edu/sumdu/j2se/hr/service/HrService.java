@@ -341,7 +341,8 @@ public class HrService {
         LocalDate today = today();
         for (int i = 0; i < newEmployees.size(); i++) {
             Employee e = newEmployees.get(i);
-            String prefix = "Працівник №" + (i + 1) + " (" + e.getEmpno() + " " + e.getEname() + "): ";
+            String name = e.getEname() == null || e.getEname().isBlank() ? "" : " " + e.getEname().trim();
+            String prefix = "Працівник №" + (i + 1) + " (" + e.getEmpno() + name + "): ";
             for (String error : Validators.check(e, today)) {
                 errors.add(prefix + error);
             }

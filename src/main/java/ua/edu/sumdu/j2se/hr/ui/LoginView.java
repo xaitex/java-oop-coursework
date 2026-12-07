@@ -87,6 +87,9 @@ public class LoginView {
         progress.setPrefSize(22, 22);
         connect.setDefaultButton(true);
         connect.setOnAction(e -> tryConnect());
+        for (TextField field : new TextField[] {host, port, database, user, password}) {
+            field.textProperty().addListener((obs, old, value) -> message.setText(""));
+        }
         HBox buttons = new HBox(10, connect, progress);
         buttons.setAlignment(Pos.CENTER_LEFT);
 

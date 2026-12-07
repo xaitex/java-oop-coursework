@@ -51,6 +51,9 @@ public class DepartmentDialog extends Dialog<Department> {
         form.add(Ui.hint("до " + Validators.DNAME_LENGTH + " символів, унікальна"), 1, 3);
         form.addRow(4, new Label("Розташування (loc):"), loc);
         form.add(Ui.hint("до " + Validators.LOC_LENGTH + " символів, необов'язково"), 1, 5);
+        for (TextField field : List.of(deptno, dname, loc)) {
+            field.textProperty().addListener((obs, old, now) -> errors.setText(""));
+        }
         VBox content = new VBox(10, form, errors);
         content.setPadding(new Insets(10));
         getDialogPane().setContent(content);

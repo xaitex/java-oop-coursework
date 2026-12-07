@@ -119,8 +119,8 @@ public class MainWindow {
             HrSnapshot snapshot = service.exportJson(file.toPath());
             setStatus("Експортовано у " + file.getName() + ": підрозділів " + snapshot.departments().size()
                     + ", працівників " + snapshot.employees().size() + ".");
-            Ui.showInfo(stage, "Експорт", "Дані збережено у файл",
-                    file.getAbsolutePath() + "\nПідрозділів: " + snapshot.departments().size()
+            Ui.showInfo(stage, "Експорт", "Дані збережено у файл " + file.getName(),
+                    "Підрозділів: " + snapshot.departments().size()
                             + ", працівників: " + snapshot.employees().size() + ".");
         } catch (IOException e) {
             Ui.showError(stage, "Експорт", new RuntimeException("Не вдалося записати файл: " + e.getMessage()));

@@ -109,6 +109,13 @@ public class EmployeeDialog extends Dialog<Employee> {
         form.add(Ui.hint("працівника можна призначити лише до підрозділу з номером до "
                 + Validators.MAX_EMP_DEPTNO), 1, row);
 
+        // Повідомлення про помилку зникає, щойно користувач почав виправляти дані
+        for (javafx.beans.value.ObservableValue<?> value : List.of(empno.textProperty(), ename.textProperty(),
+                job.getEditor().textProperty(), mgr.valueProperty(), hiredate.getEditor().textProperty(),
+                sal.textProperty(), comm.textProperty(), dept.valueProperty())) {
+            value.addListener((obs, old, now) -> errors.setText(""));
+        }
+
         VBox content = new VBox(10, form, errors);
         content.setPadding(new Insets(10));
         getDialogPane().setContent(content);

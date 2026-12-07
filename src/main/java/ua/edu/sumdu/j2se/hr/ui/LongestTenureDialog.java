@@ -69,7 +69,7 @@ public class LongestTenureDialog extends Dialog<Void> {
             }
             if (found.size() > 1) {
                 result.getChildren().add(new Label("Однаковий найбільший стаж мають " + found.size()
-                        + " працівники:"));
+                        + " " + employeesWord(found.size()) + ":"));
             }
             for (HrService.TenureInfo info : found) {
                 result.getChildren().add(card(info));
@@ -82,6 +82,19 @@ public class LongestTenureDialog extends Dialog<Void> {
         if (getDialogPane().getScene() != null) {
             getDialogPane().getScene().getWindow().sizeToScene();
         }
+    }
+
+    /** Форма слова «працівник» після числа: 2 працівники, 5 працівників, 21 працівник. */
+    static String employeesWord(int n) {
+        int lastTwo = n % 100;
+        int last = n % 10;
+        if (lastTwo >= 11 && lastTwo <= 14) {
+            return "працівників";
+        }
+        if (last == 1) {
+            return "працівник";
+        }
+        return last >= 2 && last <= 4 ? "працівники" : "працівників";
     }
 
     private static GridPane card(HrService.TenureInfo info) {

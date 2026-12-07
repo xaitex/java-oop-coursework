@@ -14,6 +14,7 @@ import ua.edu.sumdu.j2se.hr.service.ValidationException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -24,7 +25,9 @@ import java.util.function.Function;
  */
 public final class Ui {
 
-    public static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    /** Формат дати дд.мм.рррр; STRICT не дає «виправити» неіснуючу дату (31.02 -> 28.02). */
+    public static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
 
     private Ui() {
     }

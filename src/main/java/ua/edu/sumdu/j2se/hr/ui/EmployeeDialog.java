@@ -44,6 +44,7 @@ public class EmployeeDialog extends Dialog<Employee> {
     private final TextField comm = new TextField();
     private final ComboBox<Department> dept;
     private final Label errors = Ui.errorLabel();
+    private final LocalDate today;
     private Employee saved;
 
     /**
@@ -60,6 +61,7 @@ public class EmployeeDialog extends Dialog<Employee> {
     public EmployeeDialog(Window owner, String title, Employee draft, boolean isNew, List<Employee> employees,
                           List<Department> departments, List<String> jobs, LocalDate today,
                           Consumer<Employee> saver) {
+        this.today = today;
         initOwner(owner);
         setTitle(title);
         setHeaderText(isNew ? "Введіть дані нового працівника" : draft.getEmpno() + " " + draft.getEname());
@@ -138,7 +140,10 @@ public class EmployeeDialog extends Dialog<Employee> {
         setResultConverter(button -> button == save ? saved : null);
     }
 
-    /** Зчитує значення полів; помилки розбору чисел і дати збираються разом. */
+    /**
+     * Зчитує значення полів. Помилки розбору чисел і дати та помилки перевірки {@link Validators}
+     * збираються в один список, щоб користувач побачив усі проблеми форми одразу.
+     */
     private Employee read() {
         List<String> problems = new ArrayList<>();
         int number = InputParser.parseInt(empno.getText(), "Номер", problems);
@@ -150,16 +155,29 @@ public class EmployeeDialog extends Dialog<Employee> {
             try {
                 date = LocalDate.parse(typedDate.trim(), Ui.DATE);
             } catch (DateTimeParseException e) {
-                problems.add("Дата прийняття: введіть дату у форматі дд.мм.рррр, введено «" + typedDate.trim() + "».");
+                date = null;
+                problems.add("Дата прийняття: введіть існуючу дату у форматі дд.мм.рррр, введено «"
+                        + typedDate.trim() + "».");
             }
         }
-        Validators.requireValid(problems);
+        boolean badSalary = salary == null && !sal.getText().isBlank();
+        boolean badDate = date == null && typedDate != null && !typedDate.isBlank();
         Employee manager = mgr.getValue();
         Department department = dept.getValue();
         String jobText = job.getEditor().getText();
-        return new Employee(number, InputParser.trimToNull(ename.getText()), InputParser.trimToNull(jobText),
+        Employee result = new Employee(number, InputParser.trimToNull(ename.getText()), InputParser.trimToNull(jobText),
                 manager == null ? null : manager.getEmpno(), date, salary, commission,
                 department == null ? null : department.getDeptno());
+        for (String error : Validators.check(result, today)) {
+            boolean repeatsParseError = (badSalary && error.startsWith("Заробітну плату не вказано"))
+                    || (badDate && error.startsWith("Дату прийняття на роботу не вказано"))
+                    || (number == 0 && error.startsWith("Номер працівника"));
+            if (!repeatsParseError) {
+                problems.add(error);
+            }
+        }
+        Validators.requireValid(problems);
+        return result;
     }
 
     private static <T> void select(ComboBox<T> combo, int key, boolean employee) {
